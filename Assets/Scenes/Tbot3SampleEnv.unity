@@ -3254,6 +3254,11 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 0492e1afe3d322d46bcc54176d52a45a, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::AutoWallCollider
+  watchNewChildren: 1
+  skipNames:
+  - rosmentor
+  - turtlebot3_burger
+  - RealRobotLink
 --- !u!114 &389478785
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -14843,6 +14848,7 @@ GameObject:
   - component: {fileID: 1587679071}
   - component: {fileID: 1587679072}
   - component: {fileID: 1587679073}
+  - component: {fileID: 1587679074}
   m_Layer: 0
   m_Name: rosmentor
   m_TagString: Untagged
@@ -14888,7 +14894,7 @@ MonoBehaviour:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1587679055}
-  m_Enabled: 1
+  m_Enabled: 0
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 2550370f31566634ea4a6da49349be4f, type: 3}
   m_Name: 
@@ -15109,7 +15115,7 @@ MonoBehaviour:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1587679055}
-  m_Enabled: 1
+  m_Enabled: 0
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 62e59d5a55eb98a4a9d36a07aadbaa8d, type: 3}
   m_Name: 
@@ -15137,7 +15143,7 @@ MonoBehaviour:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1587679055}
-  m_Enabled: 1
+  m_Enabled: 0
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: e7924cba545b4c543bab5db84d5777ca, type: 3}
   m_Name: 
@@ -15158,7 +15164,7 @@ MonoBehaviour:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1587679055}
-  m_Enabled: 1
+  m_Enabled: 0
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 6812c055569839848811fd7c8eef65f0, type: 3}
   m_Name: 
@@ -15235,6 +15241,29 @@ MonoBehaviour:
   odomFrame: odom
   baseFrame: base_footprint
   showButton: 1
+--- !u!114 &1587679074
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1587679055}
+  m_Enabled: 0
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 653b76e6da93c4c428d9d8906f9cf3f1, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::ArmJointSubscriber
+  Topic: 
+  TimeStep: 0
+  EnsureThreadSafety: 0
+  initialPulses: ef010000a40200001e00000081000000f5010000
+  directionSigns:
+  - 1
+  - 1
+  - 1
+  - 1
+  - 1
+  centerPulses: f4010000f4010000f4010000f4010000f4010000
 --- !u!1 &1594731087
 GameObject:
   m_ObjectHideFlags: 0
