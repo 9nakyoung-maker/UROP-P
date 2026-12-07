@@ -14941,7 +14941,7 @@ MonoBehaviour:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1587679055}
-  m_Enabled: 1
+  m_Enabled: 0
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 7d0d9fd7e79ce3d429c21a4eb7447abe, type: 3}
   m_Name: 
@@ -15176,6 +15176,13 @@ MonoBehaviour:
   homeKey: 99
   stopKey: 118
   initialPoseKey: 105
+  useGoCommand: 1
+  goCommandTopic: /go_command
+  goStatusTopic: /go_status
+  airconTargetName: aircon_route
+  switchTargetName: switch
+  homeTargetName: home
+  stopName: stop
   arriveDistance: 0.3
   goalTopic: /goal_pose
   initialPoseTopic: /initialpose
@@ -15213,7 +15220,7 @@ MonoBehaviour:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1587679055}
-  m_Enabled: 1
+  m_Enabled: 0
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 13bc83a5182fac04dbcf3870400e6db2, type: 3}
   m_Name: 

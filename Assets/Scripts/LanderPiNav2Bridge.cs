@@ -46,6 +46,15 @@ public class LanderPiNav2Bridge : MonoBehaviour
     public KeyCode stopKey = KeyCode.V;
     public KeyCode initialPoseKey = KeyCode.I;
 
+    [Header("이름 방식 (팀원 go_bridge.py와 연결) — 켜면 좌표 대신 장소 이름을 보냄")]
+    public bool useGoCommand = true;
+    public string goCommandTopic = "/go_command";
+    public string goStatusTopic = "/go_status";
+    public string airconTargetName = "aircon_route";
+    public string switchTargetName = "switch";
+    public string homeTargetName = "home";
+    public string stopName = "stop";
+
     [Header("기타")]
     public float arriveDistance = 0.3f;
     public string goalTopic = "/goal_pose";
@@ -57,7 +66,7 @@ public class LanderPiNav2Bridge : MonoBehaviour
     public bool showButtons = true;
 
     // 내부 상태
-    private string goalPubId, initPubId;
+    private string goalPubId, initPubId, goCmdPubId;
     private bool ready = false;
     private readonly object lk = new object();
     private bool hasMO = false, hasOB = false;
@@ -83,9 +92,14 @@ public class LanderPiNav2Bridge : MonoBehaviour
         goalPubId = rosConnector.RosSocket.Advertise<Geo.PoseStamped>(goalTopic);
         initPubId = rosConnector.RosSocket.Advertise<Geo.PoseWithCovarianceStamped>(initialPoseTopic);
         rosConnector.RosSocket.Subscribe<Tf2.TFMessage>(tfTopic, OnTf, 0, 10);
+        if (useGoCommand)
+        {
+            goCmdPubId = rosConnector.RosSocket.Advertise<Std.String>(goCommandTopic);
+            rosConnector.RosSocket.Subscribe<Std.String>(goStatusTopic, m => { if (m != null) status = "로봇: " + m.data; });
+        }
 
         ready = true;
-        status = "연결됨. 로봇이 홈에 있으면 [I] 또는 [출발 자리 알려주기]";
+        status = useGoCommand ? "연결됨. Z 에어컨 / X 스위치 / C 홈 / V 멈추기 (로봇 go_bridge 필요)" : "연결됨. 로봇이 홈에 있으면 [I] 또는 [출발 자리 알려주기]";
         Debug.Log("[Nav2] " + status);
     }
 
@@ -123,9 +137,9 @@ public class LanderPiNav2Bridge : MonoBehaviour
         if (!keysWork) return;
         try
         {
-            if (Input.GetKeyDown(airconKey)) GoTo(airconPoint, "에어컨");
-            if (Input.GetKeyDown(switchKey)) GoTo(switchPoint, "스위치");
-            if (Input.GetKeyDown(homeKey)) GoTo(homePoint, "홈");
+            if (Input.GetKeyDown(airconKey)) Go(airconTargetName, airconPoint, "에어컨");
+            if (Input.GetKeyDown(switchKey)) Go(switchTargetName, switchPoint, "스위치");
+            if (Input.GetKeyDown(homeKey)) Go(homeTargetName, homePoint, "홈");
             if (Input.GetKeyDown(stopKey)) StopHere();
             if (Input.GetKeyDown(initialPoseKey)) SendInitialPoseAtHome();
         }
@@ -192,6 +206,17 @@ public class LanderPiNav2Bridge : MonoBehaviour
     }
 
     // ---------------- 보내기 ----------------
+    // 이름 방식이면 /go_command 로 장소 이름만 보냄 → 로봇 go_bridge 가 goals.yaml 좌표로 Nav2 에 전달
+    void Go(string targetName, Transform target, string label)
+    {
+        if (!useGoCommand) { GoTo(target, label); return; }
+        if (!ready) { status = "아직 로봇과 연결 안 됨"; return; }
+        rosConnector.RosSocket.Publish(goCmdPubId, new Std.String(targetName));
+        currentGoal = null;
+        status = $"{label} 명령 보냄 → '{targetName}' (로봇 go_bridge 응답 기다리는 중)";
+        Debug.Log("[Nav2] " + status);
+    }
+
     void GoTo(Transform target, string label)
     {
         if (!ready) { status = "아직 로봇과 연결 안 됨"; return; }
@@ -212,6 +237,14 @@ public class LanderPiNav2Bridge : MonoBehaviour
     void StopHere()
     {
         if (!ready) return;
+        if (useGoCommand)
+        {
+            rosConnector.RosSocket.Publish(goCmdPubId, new Std.String(stopName));
+            currentGoal = null;
+            status = $"멈추기 명령 보냄 → '{stopName}'";
+            Debug.Log("[Nav2] " + status);
+            return;
+        }
         currentGoal = null;
         if (!TryGetRobotPose(out float rx, out float ry, out float ryaw))
         {
@@ -269,9 +302,9 @@ public class LanderPiNav2Bridge : MonoBehaviour
         GUILayout.BeginArea(new Rect(10, 10, 320, 300), GUI.skin.box);
         GUILayout.Label("실제 로봇 자율주행 (Nav2)");
         if (GUILayout.Button($"출발 자리 알려주기 (홈)  [{initialPoseKey}]", GUILayout.Height(28))) SendInitialPoseAtHome();
-        if (GUILayout.Button($"에어컨 앞으로  [{airconKey}]", GUILayout.Height(28))) GoTo(airconPoint, "에어컨");
-        if (GUILayout.Button($"스위치 앞으로  [{switchKey}]", GUILayout.Height(28))) GoTo(switchPoint, "스위치");
-        if (GUILayout.Button($"홈으로  [{homeKey}]", GUILayout.Height(28))) GoTo(homePoint, "홈");
+        if (GUILayout.Button($"에어컨 앞으로  [{airconKey}]", GUILayout.Height(28))) Go(airconTargetName, airconPoint, "에어컨");
+        if (GUILayout.Button($"스위치 앞으로  [{switchKey}]", GUILayout.Height(28))) Go(switchTargetName, switchPoint, "스위치");
+        if (GUILayout.Button($"홈으로  [{homeKey}]", GUILayout.Height(28))) Go(homeTargetName, homePoint, "홈");
         if (GUILayout.Button($"멈추기  [{stopKey}]", GUILayout.Height(28))) StopHere();
         GUILayout.Label(status);
         GUILayout.EndArea();
