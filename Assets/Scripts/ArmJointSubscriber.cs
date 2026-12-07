@@ -30,6 +30,10 @@ public class ArmJointSubscriber : UnitySubscriber<SubSetBusServoPosition>
     [Header("중앙 기준 펄스 (기본 500)")]
     public int[] centerPulses = { 500, 500, 500, 500, 500 };
 
+    [Header("피벗 보정 (기본 OFF: 관절 원점 기준 회전)")]
+    [Tooltip("Visuals가 링크 원점에서 약 0.29m 떨어져 있어서, 켜면 팔이 몸통에서 떨어져 큰 원을 그리며 돎. 끈 상태 유지 권장")]
+    public bool usePivotCorrection = false;
+
     private class JointInfo
     {
         public Transform target;
@@ -193,9 +197,17 @@ public class ArmJointSubscriber : UnitySubscriber<SubSetBusServoPosition>
         {
             Quaternion r = Quaternion.AngleAxis(deg, j.axis);
             j.target.localRotation = j.initRot * r;
-            Vector3 s = j.target.localScale;
-            Vector3 offset = j.pivot - r * j.pivot;
-            j.target.localPosition = j.initPos + j.target.localRotation * Vector3.Scale(s, offset);
+            if (usePivotCorrection)
+            {
+                Vector3 s = j.target.localScale;
+                Vector3 offset = j.pivot - r * j.pivot;
+                j.target.localPosition = j.initPos + j.initRot * Vector3.Scale(s, offset);
+            }
+            else
+            {
+                // URDF 링크 원점 = 관절 위치이므로 위치는 그대로 두고 회전만 적용 (몸통에 붙은 채로 꺾임)
+                j.target.localPosition = j.initPos;
+            }
         }
     }
 }

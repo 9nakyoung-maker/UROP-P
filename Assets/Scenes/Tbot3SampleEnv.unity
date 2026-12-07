@@ -3254,11 +3254,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 0492e1afe3d322d46bcc54176d52a45a, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::AutoWallCollider
-  watchNewChildren: 1
-  skipNames:
-  - rosmentor
-  - turtlebot3_burger
-  - RealRobotLink
 --- !u!114 &389478785
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -15258,10 +15253,10 @@ MonoBehaviour:
   EnsureThreadSafety: 0
   initialPulses: ef010000a40200001e00000081000000f5010000
   directionSigns:
-  - 1
-  - 1
-  - 1
-  - 1
+  - -1
+  - -1
+  - -1
+  - -1
   - 1
   centerPulses: f4010000f4010000f4010000f4010000f4010000
 --- !u!1 &1594731087
