@@ -15207,7 +15207,7 @@ MonoBehaviour:
   rosConnector: {fileID: 1587679062}
   mapOrigin: {fileID: 612546166}
   unityRobot: {fileID: 1587679057}
-  floorHeight: 0
+  floorHeight: 0.03
   yawOffset: 0
   autoLocateOnStart: 0
   tfTopic: /tf
@@ -15259,6 +15259,7 @@ MonoBehaviour:
   - -1
   - 1
   centerPulses: f4010000f4010000f4010000f4010000f4010000
+  usePivotCorrection: 0
 --- !u!1 &1594731087
 GameObject:
   m_ObjectHideFlags: 0
