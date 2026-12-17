@@ -95,12 +95,14 @@ Unity 쪽에서 한 일은 두 가지다.
 
 ---
 
-## 5. 로봇 쪽 프로그램 (참고, 이 커밋에는 미포함)
+## 5. 로봇 쪽 프로그램 (`ros2/landerpi_auto_localize/`)
 
-| 파일 (로봇 `~/shared/`) | 역할 |
+| 파일 (로봇에서는 `~/shared/`에 둠) | 역할 |
 |---|---|
 | `tagpos.py` (tagpos-10) | 태그 인식(OpenCV ArUco, AprilTag 36h11), 위치 계산 → `/initialpose`. 흔들림 센서(IMU)로 들림·내려놓음 자동 감지(`tpwatch`). 손목 서보를 올려 카메라가 태그를 보게 함 |
 | `twin.zsh` | `navstart` / `navstop` / `unityre` / `twinlog` 등 터미널 1개용 명령 |
-| `tags.json`, `tagpose.json` | 기억한 태그 위치(3번 태그 ≈ 지도 x 0.92, y 0.79), 태그가 보이는 손목 높이 |
+| `tags.json`, `tagpose.json` | 로봇에서 `tplearn` / `tpcheck` 할 때 자동으로 만들어짐 (저장소에는 없음). 기억한 태그 위치(3번 태그 ≈ 지도 x 0.92, y 0.79), 태그가 보이는 손목 높이 |
+
+**로봇에 설치:** 두 파일을 로봇 `/home/pi/docker/tmp/`(= 도커 안 `~/shared/`)에 복사한 뒤, 도커 안에서 한 번만 `grep -q twin.zsh ~/.zshrc || echo "source ~/shared/twin.zsh" >> ~/.zshrc` → `source ~/.zshrc`. 태그를 새로 붙였으면 로봇 위치가 맞는 상태에서 `tpcheck` → `tplearn`. (`tpcheck`/`tplearn`/`tpfind`는 각각 `python3 ~/shared/tagpos.py check`/`learn`/`find`의 단축 명령. 로봇 `~/.zshrc`에 alias로 등록돼 있음)
 
 자세한 과정과 결과는 `docs/LanderPi_AutoLocalize_Report.pdf`를 참고한다.
